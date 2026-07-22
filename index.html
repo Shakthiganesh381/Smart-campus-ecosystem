@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraCampus AI - Smart Campus Assistant & Ecosystem</title>
+    
+    <!-- FontAwesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/map.css">
+</head>
+<body>
+
+    <!-- Top Header -->
+    <header id="app-header">
+        <div class="brand-section">
+            <div class="brand-logo">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div class="brand-text">
+                <h1>AuraCampus AI</h1>
+                <span>Intelligent Campus Assistant</span>
+            </div>
+        </div>
+
+        <div class="header-center-info">
+            <div class="info-chip" id="headerWeather">
+                <i class="fa-solid fa-sun"></i> Loading weather...
+            </div>
+            <div style="width:1px; height:18px; background:var(--border-color);"></div>
+            <div class="info-chip" id="headerStudents">
+                <i class="fa-solid fa-users"></i> Loading metrics...
+            </div>
+            <div style="width:1px; height:18px; background:var(--border-color);"></div>
+            <div class="info-chip">
+                <div class="status-pulse-dot"></div>
+                <span style="color:var(--accent-green); font-weight:600;">AI Core Optimal</span>
+            </div>
+        </div>
+
+        <div class="header-right-actions">
+            <button class="role-switch-btn" id="roleToggleBtn">
+                <i class="fa-solid fa-user-graduate"></i> Student View
+            </button>
+            <button class="sos-button" id="triggerSosBtn">
+                <i class="fa-solid fa-triangle-exclamation"></i> Emergency SOS
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div id="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <nav id="app-sidebar">
+            <a href="#" class="nav-item active" data-target="map-view">
+                <i class="fa-solid fa-map-location-dot"></i>
+                <span>2.5D Campus Map</span>
+            </a>
+
+            <a href="#" class="nav-item" data-target="schedule-view">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Smart Schedule</span>
+                <span class="nav-badge">1 NEXT</span>
+            </a>
+
+            <a href="#" class="nav-item" data-target="cv-view">
+                <i class="fa-solid fa-video"></i>
+                <span>CV Safety Monitor</span>
+            </a>
+
+            <a href="#" class="nav-item" data-target="energy-view">
+                <i class="fa-solid fa-bolt"></i>
+                <span>IoT Energy Hub</span>
+            </a>
+
+            <a href="#" class="nav-item" data-target="ai-view">
+                <i class="fa-solid fa-robot"></i>
+                <span>AuraAI Assistant</span>
+                <span class="nav-badge" style="background:var(--accent-cyan); color:#000;">ONLINE</span>
+            </a>
+
+            <a href="#" class="nav-item" data-target="placement-view">
+                <i class="fa-solid fa-briefcase"></i>
+                <span>Placement Radar</span>
+                <span class="nav-badge urgent">URGENT</span>
+            </a>
+        </nav>
+
+        <!-- Main Dynamic View Shell -->
+        <main id="main-view">
+
+            <!-- PAGE 1: 2.5D Campus Map & Navigation -->
+            <section id="map-view" class="view-page active">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h2>Personalized Campus Navigation & Transit</h2>
+                        <p>Real-time indoor/outdoor positioning, covered pathway routing, and live shuttle tracking.</p>
+                    </div>
+                </div>
+
+                <div class="map-layout-container">
+                    <!-- Controls Sidebar -->
+                    <div class="map-controls-panel">
+                        <div class="glass-card route-selector-box">
+                            <div class="input-group">
+                                <label><i class="fa-solid fa-circle-dot" style="color:var(--accent-green);"></i> Starting Point</label>
+                                <div class="select-wrapper">
+                                    <select id="mapStartNode"></select>
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label><i class="fa-solid fa-location-dot" style="color:var(--accent-red);"></i> Destination</label>
+                                <div class="select-wrapper">
+                                    <select id="mapEndNode"></select>
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Route Mode</label>
+                                <div class="route-options">
+                                    <button class="route-opt-btn active" data-mode="shortest">Shortest</button>
+                                    <button class="route-opt-btn" data-mode="covered">Covered Walkway</button>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-primary" id="calcRouteBtn" style="width:100%; justify-content:center;">
+                                <i class="fa-solid fa-route"></i> Calculate Route
+                            </button>
+                        </div>
+
+                        <!-- Route Details & Summary -->
+                        <div class="glass-card">
+                            <h4 style="font-size:0.9rem; font-weight:700; margin-bottom:10px; color:var(--text-main);">Route Summary</h4>
+                            <div id="routeSummaryText">Calculated Route Info...</div>
+                            <div class="route-steps-container" id="routeStepsList" style="margin-top:12px;"></div>
+                        </div>
+
+                        <!-- Live Shuttle Telemetry -->
+                        <div class="glass-card">
+                            <h4 style="font-size:0.9rem; font-weight:700; margin-bottom:10px; color:var(--text-main);">
+                                <i class="fa-solid fa-bus" style="color:var(--accent-green); margin-right:6px;"></i> Live Campus Shuttles
+                            </h4>
+                            <div id="liveShuttleList"></div>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Map Viewport -->
+                    <div class="map-canvas-wrapper">
+                        <canvas id="campusMapCanvas"></canvas>
+                        
+                        <div class="map-legend">
+                            <div class="legend-item"><div class="legend-dot academic"></div> Academic</div>
+                            <div class="legend-item"><div class="legend-dot residence"></div> Hostel</div>
+                            <div class="legend-item"><div class="legend-dot amenity"></div> Dining/Sports</div>
+                            <div class="legend-item"><div class="legend-dot shuttle"></div> Shuttle Bus</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 2: Smart Schedule & Transit Alerts -->
+            <section id="schedule-view" class="view-page">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h2>Personal Student Timeline & Smart Notifications</h2>
+                        <p>Intelligent scheduling integrated with transit ETAs, lab requirements, and placement deadlines.</p>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <!-- Left: Daily Timeline -->
+                    <div>
+                        <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:16px; color:var(--text-main);">Today's Adaptive Timeline</h3>
+                        <div id="scheduleTimelineList"></div>
+                    </div>
+
+                    <!-- Right: Smart Alerts & Contextual Radar -->
+                    <div>
+                        <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:16px; color:var(--text-main);">Contextual AI Notifications</h3>
+                        <div class="glass-card" style="margin-bottom:20px;">
+                            <div id="smartNotificationList"></div>
+                        </div>
+
+                        <div class="glass-card" style="border-left: 4px solid var(--accent-indigo);">
+                            <h4 style="font-size:1rem; font-weight:700; color:var(--text-main);"><i class="fa-solid fa-clock-rotate-left" style="color:var(--accent-indigo); margin-right:8px;"></i> Next Class Proactive Guidance</h4>
+                            <p style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;">
+                                Your next class is <strong>Microprocessor Lab (Lab 302)</strong> at 10:30 AM.
+                            </p>
+                            <div style="margin-top:14px; display:flex; gap:10px;">
+                                <button class="btn btn-primary" onclick="document.querySelector('[data-target=\'map-view\']').click()">
+                                    <i class="fa-solid fa-location-arrow"></i> Navigate to Lab 302
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 3: Computer Vision Density & Safety Monitor -->
+            <section id="cv-view" class="view-page">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h2>Computer Vision Crowd & Safety Analytics</h2>
+                        <p>AI stream analysis for density heatmaps, queue estimation, and emergency safety dispatch.</p>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <!-- CV Live Feed Viewport -->
+                    <div class="glass-card" style="display:flex; flex-direction:column; gap:14px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <label style="font-size:0.85rem; font-weight:600; color:var(--text-muted);">SELECT CAMERA NODE</label>
+                            <div class="select-wrapper" style="width:240px;">
+                                <select id="cameraFeedSelect"></select>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </div>
+                        </div>
+
+                        <div style="width:100%; border-radius:12px; overflow:hidden; border:1px solid var(--border-color); background:#000;">
+                            <canvas id="cvFeedCanvas"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Cam Telemetry & Anomaly Log -->
+                    <div style="display:flex; flex-direction:column; gap:20px;">
+                        <div class="glass-card" id="cvCamInfoDetails"></div>
+
+                        <div class="glass-card">
+                            <h4 style="font-size:1rem; font-weight:700; color:var(--text-main); margin-bottom:12px;">
+                                <i class="fa-solid fa-shield-halved" style="color:var(--accent-green); margin-right:8px;"></i> Security & Health Patrol Status
+                            </h4>
+                            <div style="display:flex; flex-direction:column; gap:10px; font-size:0.85rem;">
+                                <div style="display:flex; justify-content:space-between; padding:10px; background:rgba(255,255,255,0.03); border-radius:8px;">
+                                    <span>Patrol Unit 01 (North Quad)</span>
+                                    <span class="tag tag-green">ACTIVE PATROL</span>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; padding:10px; background:rgba(255,255,255,0.03); border-radius:8px;">
+                                    <span>Patrol Unit 04 (Student Union)</span>
+                                    <span class="tag tag-cyan">STANDBY</span>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; padding:10px; background:rgba(255,255,255,0.03); border-radius:8px;">
+                                    <span>Automated Incident Dispatch</span>
+                                    <span style="color:var(--accent-green); font-weight:600;">ENABLED</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 4: IoT Energy & Facility Hub -->
+            <section id="energy-view" class="view-page">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h2>IoT Energy & Infrastructure Control Center</h2>
+                        <p>Real-time campus power grid analytics, solar output telemetry, and AI predictive maintenance.</p>
+                    </div>
+                </div>
+
+                <div class="grid-4" id="energyStatsGrid" style="margin-bottom:24px;"></div>
+
+                <div class="grid-2">
+                    <div>
+                        <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:16px; color:var(--text-main);">Building Energy Telemetry</h3>
+                        <div id="buildingEnergyList"></div>
+                    </div>
+
+                    <div>
+                        <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:16px; color:var(--text-main);">AI Predictive Equipment Alerts</h3>
+                        <div class="glass-card" style="margin-bottom:20px;">
+                            <div id="predictiveAlertsList"></div>
+                        </div>
+
+                        <div class="glass-card" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(56, 189, 248, 0.05)); border-color: rgba(16, 185, 129, 0.3);">
+                            <h4 style="font-size:1rem; font-weight:700; color:var(--text-main);"><i class="fa-solid fa-sliders" style="color:var(--accent-green); margin-right:8px;"></i> Automated Power-Saving Schedule</h4>
+                            <p style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;">
+                                AI automatically powers down non-essential lighting and optimizes HVAC setpoints in unoccupied lecture halls after 06:00 PM.
+                            </p>
+                            <button class="btn btn-primary" style="margin-top:14px; background:var(--accent-green);" onclick="alert('Eco-Optimization Schedule Enforced!')">
+                                <i class="fa-solid fa-play"></i> Enforce Campus Eco Mode
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 5: AuraAI Digital Assistant Chat -->
+            <section id="ai-view" class="view-page">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h2>AuraAI - Personal Campus Companion</h2>
+                        <p>Ask anything about your timetable, shuttle ETAs, exam rooms, library availability, or campus services.</p>
+                    </div>
+                </div>
+
+                <div class="glass-card" style="height: calc(100vh - var(--header-height) - 160px); display:flex; flex-direction:column;">
+                    
+                    <!-- Quick Prompt Chips -->
+                    <div style="display:flex; gap:10px; overflow-x:auto; padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--border-color);">
+                        <button class="route-opt-btn chat-chip">Where is my next class?</button>
+                        <button class="route-opt-btn chat-chip">Track Shuttle Bus #2</button>
+                        <button class="route-opt-btn chat-chip">Is Central Library crowded?</button>
+                        <button class="route-opt-btn chat-chip">Tesla Placement Drive Details</button>
+                        <button class="route-opt-btn chat-chip">Show Energy Efficiency</button>
+                    </div>
+
+                    <!-- Chat Output Window -->
+                    <div id="chatMessagesBox" style="flex:1; overflow-y:auto; padding-right:8px;">
+                        <div style="display:flex; gap:12px; margin-bottom:16px;">
+                            <div style="width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo)); display:flex; align-items:center; justify-content:center; color:#FFF; font-size:1rem; flex-shrink:0;">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <div style="max-width:80%; padding:14px 18px; border-radius:16px; border-top-left-radius:4px; background:rgba(255,255,255,0.05); border:1px solid var(--border-color); color:var(--text-main); font-size:0.9rem; line-height:1.5;">
+                                Hello Alex! I am <strong>AuraAI</strong>, your personal smart campus assistant. How can I assist you with your schedule, navigation, or campus services today?
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Box -->
+                    <div style="display:flex; gap:12px; margin-top:16px; padding-top:12px; border-top:1px solid var(--border-color);">
+                        <input type="text" id="chatInputInput" placeholder="Ask AuraAI anything about campus..." style="flex:1; background:rgba(15, 23, 42, 0.8); border:1px solid var(--border-color); color:#FFF; padding:12px 18px; border-radius:12px; font-size:0.92rem; outline:none;" />
+                        <button class="btn btn-primary" id="sendChatBtn">
+                            <i class="fa-solid fa-paper-plane"></i> Send
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 6: Placement & Drive Bulletin -->
+            <section id="placement-view" class="view-page">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h2>Placement Drive & Innovation Hub Radar</h2>
+                        <p>Upcoming recruitment technical screenings, venue directions, and interview slot management.</p>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="glass-card" style="border-left:4px solid var(--accent-cyan);">
+                        <span class="tag tag-red">TODAY • 02:30 PM</span>
+                        <h3 style="font-size:1.1rem; font-weight:700; margin-top:8px; color:var(--text-main);">Tesla Autonomous AI Drive</h3>
+                        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Technical Screening & Coding Assessment</p>
+                        <div style="margin-top:14px; font-size:0.8rem; color:var(--text-muted);">
+                            <div><i class="fa-solid fa-location-dot" style="color:var(--accent-cyan);"></i> Placement Hub Auditorium P2</div>
+                            <div><i class="fa-solid fa-user-check" style="color:var(--accent-green);"></i> Eligibility: CS / ECE (CGPA > 7.5)</div>
+                        </div>
+                        <button class="btn btn-primary" style="margin-top:16px; width:100%; justify-content:center;" onclick="alert('Pass QR Code Downloaded!')">
+                            <i class="fa-solid fa-qrcode"></i> Get Entry Gate Pass
+                        </button>
+                    </div>
+
+                    <div class="glass-card">
+                        <span class="tag tag-amber">TOMORROW • 10:00 AM</span>
+                        <h3 style="font-size:1.1rem; font-weight:700; margin-top:8px; color:var(--text-main);">Google Quantum Lab Recruitment</h3>
+                        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Pre-Placement Talk & Resume Review</p>
+                        <div style="margin-top:14px; font-size:0.8rem; color:var(--text-muted);">
+                            <div><i class="fa-solid fa-location-dot" style="color:var(--accent-cyan);"></i> Grand Auditorium</div>
+                            <div><i class="fa-solid fa-user-check" style="color:var(--accent-green);"></i> Eligibility: Open to All Tech Majors</div>
+                        </div>
+                        <button class="btn btn-secondary" style="margin-top:16px; width:100%; justify-content:center;" onclick="alert('RSVP Confirmed!')">
+                            <i class="fa-solid fa-bookmark"></i> RSVP Event
+                        </button>
+                    </div>
+
+                    <div class="glass-card">
+                        <span class="tag tag-cyan">FRIDAY • 11:30 AM</span>
+                        <h3 style="font-size:1.1rem; font-weight:700; margin-top:8px; color:var(--text-main);">NVIDIA Robotics Challenge</h3>
+                        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Hardware Hackathon Briefing</p>
+                        <div style="margin-top:14px; font-size:0.8rem; color:var(--text-muted);">
+                            <div><i class="fa-solid fa-location-dot" style="color:var(--accent-cyan);"></i> Innovation Hub - Lab 1</div>
+                            <div><i class="fa-solid fa-trophy" style="color:var(--accent-amber);"></i> Grand Prize: Jetson Orin Dev Kits</div>
+                        </div>
+                        <button class="btn btn-secondary" style="margin-top:16px; width:100%; justify-content:center;" onclick="alert('Registered Team!')">
+                            <i class="fa-solid fa-user-plus"></i> Register Team
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Main JavaScript Entry point -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
